@@ -1,0 +1,5 @@
+labels.ttf is a tiny subset of WenQuanYi Micro Hei (文泉驿微米黑),
+used only to draw the Korean captions on the preview sheet.
+WenQuanYi Micro Hei is copyright WenQuanYi contributors and is licensed
+under the Apache License 2.0 or the GNU GPL v3 with a font embedding exception.
+This subset contains only the glyphs for the preview labels.

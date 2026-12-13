@@ -1,0 +1,13 @@
+{
+  "id": "my-character",
+  "name": "새 캐릭터",
+  "nameEn": "New",
+  "mode": "frames",
+  "frames": {
+    "idle": "idle.png",
+    "left": "left.png",
+    "right": "right.png",
+    "mouse": "mouse.png",
+    "blink": "blink.png"
+  }
+}

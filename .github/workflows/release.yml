@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "릴리스 태그 (예: v1.0.0). 태그 푸시가 아니면 여기 적습니다."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build Windows exe
+        run: |
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-H=windowsgui -s -w" -o ReminiDesktopPet.exe .
+          sha256sum ReminiDesktopPet.exe > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Resolve tag
+        id: tag
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "name=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require a tag
+        run: |
+          if [ -z "${{ steps.tag.outputs.name }}" ]; then
+            echo "태그가 없습니다. v1.0.0 같은 태그를 푸시하거나, 수동 실행 때 태그 이름을 입력하세요."
+            exit 1
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: ${{ steps.tag.outputs.name }}
+          generate_release_notes: true
+          files: |
+            ReminiDesktopPet.exe
+            SHA256SUMS.txt
+          body: |
+            공개 소스에서 GitHub Actions가 빌드한 Windows용 레미니 데스크톱 펫입니다.
+
+            `SHA256SUMS.txt`의 해시와 받은 exe가 같은지 확인한 뒤 실행하세요.
+            인터넷에 접속하지 않으며, 입력한 글자를 저장하거나 전송하지 않습니다.
+
+            서명이 없는 개인 빌드라 처음 실행 때 Windows SmartScreen이 뜰 수 있습니다.
+            추가 정보 → 실행 으로 열 수 있습니다.
